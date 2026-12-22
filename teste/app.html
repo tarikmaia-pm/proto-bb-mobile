@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>window.name="enq-proto";document.documentElement.setAttribute("data-aparelho-real","");</script>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +20,8 @@ html[data-aparelho-real] .app-screen-root{--safe-top:env(safe-area-inset-top,0px
 html[data-aparelho-real] .app-device[data-frameless]{position:fixed!important;left:0!important;right:0!important;top:var(--vvtop,0px)!important;height:var(--vvh,100dvh)!important;margin:0!important}
 /* iPhone: ao abrir o teclado o Safari desloca a área visível (visualViewport.offsetTop); o app acompanha esse deslocamento e ocupa só o que sobra acima do teclado */
 html[data-aparelho-real] .app-device[data-frameless] .app-screen-root{height:var(--vvh,100dvh)!important}
+/* compositor com o texto em foco: a altura que sobra vai para o campo do texto (com canal, título e texto, o app a dava ao título e abria um vão) */
+html[data-aparelho-real] .app-device .app-composer[data-keyboard][data-hm-foco-texto]:not(.hm-edit) .app-composer-body:has(> :nth-child(3):last-child){grid-template-rows:auto auto minmax(1.5rem,1fr)!important}
 html[data-aparelho-real] .hm-volta-lista{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:999px;background:var(--cds-color-inverse,#1b1e24);color:var(--cds-color-inverse-foreground,#fff);font:600 14px/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 <script>
@@ -41,7 +44,7 @@ html[data-aparelho-real] .hm-volta-lista{position:fixed;left:50%;top:calc(env(sa
   if(diag){var box=document.createElement("pre");box.setAttribute("aria-hidden","true");box.style.cssText="position:fixed;left:4px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;margin:0;padding:6px 8px;max-width:70vw;background:rgba(0,0,0,.78);color:#7CFC98;font:11px/1.35 ui-monospace,Menlo,monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
     var anota=function(n){evs.unshift(n+" "+(Date.now()%100000));evs.length=Math.min(evs.length,4);};
     var mostra=function(){var v=window.visualViewport,d=document.querySelector(".app-device"),r=d?d.getBoundingClientRect():{top:0,bottom:0},a=document.activeElement,ar=a&&a!==document.body?a.getBoundingClientRect():null;
-      box.textContent="vv h="+(v?Math.round(v.height):"-")+" top="+(v?Math.round(v.offsetTop):"-")+" pageTop="+(v?Math.round(v.pageTop):"-")+"\ninner="+innerHeight+" scrollY="+Math.round(scrollY)+" doc="+document.documentElement.scrollHeight+"\napp="+Math.round(r.top)+".."+Math.round(r.bottom)+" foco="+(ar?a.tagName+" "+Math.round(ar.top)+".."+Math.round(ar.bottom):"-")+"\n"+evs.join(" | ");
+      box.textContent="vv h="+(v?Math.round(v.height):"-")+" top="+(v?Math.round(v.offsetTop):"-")+" left="+(v?Math.round(v.offsetLeft):"-")+" zoom="+(v?v.scale.toFixed(2):"-")+" pageTop="+(v?Math.round(v.pageTop):"-")+"\ninner="+innerHeight+" scrollY="+Math.round(scrollY)+" doc="+document.documentElement.scrollHeight+"\napp="+Math.round(r.top)+".."+Math.round(r.bottom)+" foco="+(ar?a.tagName+" "+Math.round(ar.top)+".."+Math.round(ar.bottom):"-")+"\n"+evs.join(" | ");
       if(!box.isConnected&&document.body)document.body.appendChild(box);};
     ["resize","scroll"].forEach(function(n){if(window.visualViewport)visualViewport.addEventListener(n,function(){anota("vv:"+n);});window.addEventListener(n,function(){anota("w:"+n);},{passive:true});});
     document.addEventListener("focusin",function(){anota("focusin");},true);document.addEventListener("focusout",function(){anota("focusout");},true);
@@ -280,7 +283,6 @@ html[data-aparelho-real] .hm-volta-lista{position:fixed;left:50%;top:calc(env(sa
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 <title>App · Enquete · Hotmart Comunidade</title>
 <link rel="stylesheet" href="https://static.hotmart.com/fonts/v1/css/hotmart-sans.min.css">
