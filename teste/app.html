@@ -35,6 +35,17 @@ html[data-aparelho-real] .hm-volta-lista{position:fixed;left:50%;top:calc(env(sa
   if(window.visualViewport){visualViewport.addEventListener("resize",ajusta);visualViewport.addEventListener("scroll",ajusta);}
   window.addEventListener("resize",ajusta);window.addEventListener("scroll",ajusta,{passive:true});
   document.addEventListener("focusin",acompanha,true);document.addEventListener("focusout",acompanha,true);
+  /* ?diagnostico=1: painel com as medidas do teclado, para depurar no aparelho (fica na sessão até fechar a aba) */
+  try{if(/[?&]diagnostico=1/.test(location.search))sessionStorage.setItem("celular-diag","1");}catch(e){}
+  var diag=null,evs=[];try{diag=sessionStorage.getItem("celular-diag")==="1";}catch(e){}
+  if(diag){var box=document.createElement("pre");box.setAttribute("aria-hidden","true");box.style.cssText="position:fixed;left:4px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;margin:0;padding:6px 8px;max-width:70vw;background:rgba(0,0,0,.78);color:#7CFC98;font:11px/1.35 ui-monospace,Menlo,monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
+    var anota=function(n){evs.unshift(n+" "+(Date.now()%100000));evs.length=Math.min(evs.length,4);};
+    var mostra=function(){var v=window.visualViewport,d=document.querySelector(".app-device"),r=d?d.getBoundingClientRect():{top:0,bottom:0},a=document.activeElement,ar=a&&a!==document.body?a.getBoundingClientRect():null;
+      box.textContent="vv h="+(v?Math.round(v.height):"-")+" top="+(v?Math.round(v.offsetTop):"-")+" pageTop="+(v?Math.round(v.pageTop):"-")+"\ninner="+innerHeight+" scrollY="+Math.round(scrollY)+" doc="+document.documentElement.scrollHeight+"\napp="+Math.round(r.top)+".."+Math.round(r.bottom)+" foco="+(ar?a.tagName+" "+Math.round(ar.top)+".."+Math.round(ar.bottom):"-")+"\n"+evs.join(" | ");
+      if(!box.isConnected&&document.body)document.body.appendChild(box);};
+    ["resize","scroll"].forEach(function(n){if(window.visualViewport)visualViewport.addEventListener(n,function(){anota("vv:"+n);});window.addEventListener(n,function(){anota("w:"+n);},{passive:true});});
+    document.addEventListener("focusin",function(){anota("focusin");},true);document.addEventListener("focusout",function(){anota("focusout");},true);
+    setInterval(mostra,150);}
   /* Segurar o nome da comunidade por 0,7 s volta para a lista de cenários (instalado, não há Voltar do navegador) */
   var SEL=".app-community-name",t=null,segurou=false;
   if(!document.querySelector||!true)return;
