@@ -8505,10 +8505,11 @@ function ciclo() {
       track(V, { event_name: 'VIEW_COMMUNITY_FEED', component_name: 'COMMUNITY_FEED', arrived_from: antes || 'DIRECT_ENTRY',
         additional_data: { UNREAD_COUNT_RANGE: naoLidasRange(), IS_FILTERED: filtroAtivo ? 'TRUE' : 'FALSE' } });
     }
-    var nf = !canal() ? faixaVisivel() : 0;
+    /* v54: a faixa existe em Tudo e em cada canal; só conta depois do VIEW_COMMUNITY_FEED desta abertura */
+    var nf = k === chaveFeed ? faixaVisivel() : 0;
     if (nf && fixadosVistos !== chaveFeed) {
       fixadosVistos = chaveFeed;
-      track(V, { event_name: 'VIEW_COMMUNITY_PINNED', component_name: 'CARD_PINNED_RAIL', arrived_from: 'COMMUNITY_FEED', channel_id: '', additional_data: { PINNED_COUNT: String(nf) } });
+      track(V, { event_name: 'VIEW_COMMUNITY_PINNED', component_name: 'CARD_PINNED_RAIL', arrived_from: 'COMMUNITY_FEED', additional_data: { PINNED_COUNT: String(nf) } });
     }
   } else if (v === 'detalhe-publicacao' && !detalheAberto) {
     detalheAberto = true;
@@ -8525,7 +8526,7 @@ function ciclo() {
 /* ---------- try: Filtros ---------- */
 var SORT = { recentes: 'RECENT', antigas: 'OLDEST', 'mais comentadas': 'MOST_COMMENTED', 'mais curtidas': 'MOST_LIKED' };
 var PART = { todas: 'ALL', minhas: 'MINE', 'minhas publicacoes': 'MINE', comentei: 'COMMENTED', 'nao comentei': 'NOT_COMMENTED', mencoes: 'MENTIONS' };
-var LEIT = { todas: 'ALL', 'nao lidas': 'UNREAD' };
+var LEIT = { todas: 'ALL', 'nao lidas': 'UNREAD', lidas: 'READ' }; /* v54: a folha tem a opção Lidas */
 function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 function aplicarFiltro(btn) {
   var folha = btn.closest('.app-sheet-root, .app-sheet') || document;
@@ -8558,6 +8559,7 @@ function aviso(el) {
   var ok = { result: 'SUCCESSFUL', status_code: '200' }, m;
   if (/Fixada no topo/i.test(t)) track(T, Object.assign({ event_name: 'TRY_PIN_POST', component_name: 'MENU_PIN_POST', try_type: 'SAVE', post_id: extra.post_id || abertoPost, additional_data: { PIN_ACTION: 'PIN' } }, ok));
   else if (/Publica[çc][ãa]o desafixada/i.test(t)) track(T, Object.assign({ event_name: 'TRY_PIN_POST', component_name: 'MENU_PIN_POST', try_type: 'SAVE', post_id: extra.post_id || abertoPost, additional_data: { PIN_ACTION: 'UNPIN' } }, ok));
+  /* v54: sem limite de fixadas desde a v0.2.0; o ramo fica só se o limite voltar */
   else if (/(Limite|M[áa]ximo) de \d+ fixadas/i.test(t)) track(T, { event_name: 'TRY_PIN_POST', component_name: 'MENU_PIN_POST', try_type: 'SAVE', result: 'FAILURE', status_code: '422', failure_description: 'BUSINESS_RULE', post_id: extra.post_id || abertoPost, additional_data: { PIN_ACTION: 'PIN', error_type: 'MAX_LIMIT_EXCEEDED' } });
   else if ((m = t.match(/Notifica[çc][ãa]o (ligada|desligada|ativada|desativada): (.+)/i))) {
     var tipo = (TIPO_NOTIF.filter(function (x) { return x[0].test(m[2]); })[0] || [0, 'OTHER'])[1];
