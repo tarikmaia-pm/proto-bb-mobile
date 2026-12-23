@@ -20,8 +20,10 @@ html[data-aparelho-real] .app-screen-root{--safe-top:env(safe-area-inset-top,0px
 html[data-aparelho-real] .app-device[data-frameless]{position:fixed!important;left:0!important;right:0!important;top:var(--vvtop,0px)!important;height:var(--vvh,100dvh)!important;margin:0!important}
 /* iPhone: ao abrir o teclado o Safari desloca a área visível (visualViewport.offsetTop); o app acompanha esse deslocamento e ocupa só o que sobra acima do teclado */
 html[data-aparelho-real] .app-device[data-frameless] .app-screen-root{height:var(--vvh,100dvh)!important}
-/* compositor com o texto em foco: a altura que sobra vai para o campo do texto (com canal, título e texto, o app a dava ao título e abria um vão) */
-html[data-aparelho-real] .app-device .app-composer[data-keyboard][data-hm-foco-texto]:not(.hm-edit) .app-composer-body:has(> :nth-child(3):last-child){grid-template-rows:auto auto minmax(1.5rem,1fr)!important}
+/* compositor com o texto em foco: a altura que sobra vai para o campo do texto (com canal, título e texto, o app a dava ao título e abria um vão; na tela baixa o canal sobe para o cabeçalho e vale a regra do app) */
+html[data-aparelho-real] .app-device .app-composer[data-keyboard][data-hm-foco-texto]:not(.hm-edit):not([data-hm-tight]) .app-composer-body:has(> :nth-child(3):last-child){grid-template-rows:auto auto minmax(1.5rem,1fr)!important}
+/* tela baixa com o teclado aberto: o app encolhia o título para letra de 10 px enquanto o texto está em foco; no celular ele fica no tamanho normal, numa linha */
+html[data-aparelho-real] .app-device.app-device.app-device.app-device.app-device .app-composer[data-hm-tight][data-keyboard][data-hm-foco-texto]:not(.hm-edit) .app-composer-field .app-composer-title{font-size:20px!important;line-height:28px!important;height:28px!important;min-height:28px!important}
 html[data-aparelho-real] .hm-volta-lista{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:999px;background:var(--cds-color-inverse,#1b1e24);color:var(--cds-color-inverse-foreground,#fff);font:600 14px/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 <script>
